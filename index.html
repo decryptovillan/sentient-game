@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title> Sentient Tic Tac Toe</title>
+<style>
+  :root{
+    --bg:#ff7fa0;
+    --card:#fff;
+    --accent:#ff5c8a;
+    --muted:#f6d7e0;
+    --glass: rgba(255,255,255,0.85);
+    --shadow: 0 12px 30px rgba(0,0,0,0.15);
+    --radius: 18px;
+    --board-size: min(420px, 60vmin);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;font-family:Inter,ui-sans-serif,system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; background:linear-gradient(135deg,#ff9db6 0%, #ff6b98 100%); color:#222; -webkit-font-smoothing:antialiased}
+  .app{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:28px;
+    gap:32px;
+  }
+
+
+  .scene {
+    width: min(1100px, 98%);
+    background: linear-gradient(180deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.06) 100%);
+    border-radius: 26px;
+    padding: 20px;
+    display:flex;
+    gap:20px;
+    align-items:center;
+    justify-content:space-between;
+    box-shadow: var(--shadow);
+    transform: translateY(20px);
+    animation: floatIn 700ms cubic-bezier(.2,.9,.3,1) forwards;
+    backdrop-filter: blur(6px) saturate(1.05);
+  }
+  @keyframes floatIn { to{ transform: translateY(0); } }
+
+ 
+  .teddy-panel{
+    flex:1;
+    min-width:210px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:18px;
+  }
+  .teddy-card{
+    width:100%;
+    max-width:300px;
+    background:var(--glass);
+    border-radius:18px;
+    padding:16px;
+    text-align:center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+    transform-origin:center;
+    transition:transform .35s cubic-bezier(.2,.9,.3,1);
+  }
+  .teddy-card:hover{ transform: translateY(-8px) scale(1.02); }
+
+  .teddy-img{
+    width:160px;
+    height:160px;
+    object-fit:contain;
+    display:block;
+    margin: 8px auto 6px;
+    transform: rotate(-3deg);
+    transition: transform .6s ease;
+    filter: drop-shadow(0 14px 18px rgba(0,0,0,0.12));
+  }
+  .teddy-card:hover .teddy-img{ transform: rotate(2deg) translateY(-6px); }
+
+  .badge{
+    margin-top:8px;
+    display:inline-flex;
+    gap:8px;
+    align-items:center;
+    justify-content:center;
+    padding:8px 12px;
+    background:#fff;
+    border-radius:999px;
+    font-weight:600;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+  }
+
+  
+  .game-panel{
+    flex:1.25;
+    min-width:320px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+  .header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+  }
+  .title{
+    font-size:18px;
+    font-weight:700;
+    color:#fff;
+    text-shadow: 0 8px 30px rgba(0,0,0,0.2);
+    letter-spacing:.6px;
+  }
+  .controls{
+    display:flex;
+    gap:8px;
+    align-items:center;
+  }
+  .btn{
+    padding:8px 12px;
+    border-radius:12px;
+    border:none;
+    background:rgba(255,255,255,0.15);
+    color:#fff;
+    cursor:pointer;
+    font-weight:600;
+    transform:translateZ(0);
+    transition:all .16s ease;
+    backdrop-filter: blur(6px);
+  }
+  .btn:hover{ transform: translateY(-4px) scale(1.02); }
+  .btn.secondary{ background:transparent; border:1px solid rgba(255,255,255,0.12); }
+
+  
+  .timer {
+    height:10px;
+    width:100%;
+    background: rgba(255,255,255,0.12);
+    border-radius:999px;
+    overflow:hidden;
+    margin-top:6px;
+    box-shadow: inset 0 -2px 6px rgba(0,0,0,0.08);
+  }
+  .timer > i{
+    display:block;
+    height:100%;
+    width:100%;
+    background: linear-gradient(90deg, #ffbecf 0%, #ff4d8e 100%);
+    transform-origin:left center;
+    transition:width 0.25s linear;
+  }
+
+  .board-wrap{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:100%;
+    padding:16px;
+    transform: translateZ(0);
+  }
+  .last{
+    margin-top: 30px;
+  }
+  .img2{
+    width: 50px;
+    height: 50px;
+    border-radius: 70px;
+  }
+  .board{
+    width:var(--board-size);
+    height:var(--board-size);
+    max-width:100%;
+    max-height:80vmin;
+    background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,255,255,0.9));
+    border-radius:22px;
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap:10px;
+    padding:14px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.12);
+    transform: translateY(6px);
+    animation: boardPop .5s cubic-bezier(.2,.9,.3,1) .18s both;
+  }
+  @keyframes boardPop { from { transform: scale(.96) translateY(18px); opacity:0 } to { transform: scale(1) translateY(6px); opacity:1 } }
+
+  .cell{
+    background: linear-gradient(180deg,#fff,#fcfcfc);
+    border-radius:14px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    transition: transform .18s cubic-bezier(.2,.9,.3,1), box-shadow .18s;
+    position:relative;
+    overflow:visible;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+  }
+  .cell:hover{ transform: translateY(-6px) rotate(-1deg); box-shadow: 0 26px 40px rgba(0,0,0,0.12); }
+  .cell.disabled{ cursor:default; opacity:0.9; transform:none; box-shadow:0 6px 16px rgba(0,0,0,0.06); }
+
+  .marker {
+    width:72%;
+    height:72%;
+    object-fit:contain;
+    transform-origin:center;
+    transition: transform .45s cubic-bezier(.2,.9,.3,1), opacity .3s;
+    transform: scale(0) rotate(-12deg);
+    opacity:0;
+    pointer-events:none;
+  }
+  .marker.show{ transform: scale(1) rotate(0); opacity:1; }
+  .result{
+    text-align:center;
+    margin-top:12px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+    padding:10px;
+    border-radius:10px;
+    color:#fff;
+    font-weight:700;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+  }
+  .result .text{ flex:1; text-align:left; font-size:15px; }
+  .result .actions{ display:flex; gap:8px; }
+
+  
+  @media (max-width:900px){
+    .app{ padding:14px }
+    .scene{ flex-direction:column; padding:14px; gap:12px; align-items:stretch; }
+    .teddy-panel{ order:2; }
+    .game-panel{ order:1; }
+    .teddy-img{ width:120px; height:120px; }
+  }
+  @media (max-width:480px){
+    :root{ --board-size: 78vmin; }
+    .badge{ font-size:13px; padding:6px 10px; }
+    .title{ font-size:16px; }
+  }
+
+  
+  .splash{
+    position:fixed;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.06)), #ff8db0;
+    z-index:9999;
+    transition:opacity .45s ease, transform .45s ease;
+    flex-direction:column;
+  }
+  .splash.hidden{ opacity:0; pointer-events:none; transform:scale(.98) }
+  .splash .logo{
+    width:180px;
+    height:180px;
+    border-radius:22px;
+    overflow:hidden;
+    box-shadow: 0 30px 70px rgba(0,0,0,0.18);
+    transform: rotate(-6deg);
+  }
+  .splash h1{ color:white; margin:18px 0 6px; font-size:22px; letter-spacing:0.6px; text-shadow:0 8px 30px rgba(0,0,0,0.18) }
+  .splash p{ color:rgba(255,255,255,0.95); opacity:.95; margin:0 10px; text-align:center }
+  
+  .last{
+    color: black;
+    gap: 10px;
+    display: flex;
+  }
+  
+  .win-line{
+    position:absolute;
+    left:0; top:0; right:0; bottom:0;
+    pointer-events:none;
+  }
+  .animate-win{
+    animation: winShake .9s ease both;
+  }
+  @keyframes winShake {
+    0%{ transform: scale(1) }
+    30%{ transform: scale(1.02) translateX(-6px) }
+    60%{ transform: scale(1.02) translateX(6px) }
+    100%{ transform: scale(1) }
+  }
+
+  .muted { opacity: 0.9; font-weight:500; color:rgba(255,255,255,0.9) }
+</style>
+</head>
+<body>
+
+<div class="splash" id="splash">
+  <div class="logo">
+    <img src="sentient.jpg" alt="Splash" style="width:100%;height:100%;object-fit:cover;display:block" />
+  </div>
+  <h1>Noughts & Crosses — Sentient Edition</h1>
+  <p>Dobby vs sentient — can you beat a smart opponent? (click to skip)</p>
+  <div class="last">
+      <small>Made with ❤️ by <a href=https://x.com/Decryptovillan" src>Decryptovillan</a></small>
+      <img src="dogwifhat.jpg" class="img2">
+   </div>
+</div>
+
+<div class="app" id="app" aria-hidden="true">
+  <div class="scene" role="application" aria-label="Tic Tac Toe Game">
+    <div class="teddy-panel" aria-hidden="false">
+      <div class="teddy-card">
+        <img src="dobby AI.png" alt="Teddy" class="teddy-img" />
+        <div class="badge">
+          <span style="font-weight:800">Player</span>
+          <img src="dobby AI.png" alt="player icon" style="width:28px;height:28px;border-radius:6px;object-fit:cover" />
+        </div>
+        <p class="muted" style="margin-top:10px;font-size:14px">You're the Dobby — warm, playful, and tactical. Beat the pink Sentient !</p>
+      </div>
+    </div>
+
+    <div class="game-panel">
+      <div class="header">
+        <div>
+          <div class="title">Noughts & Crosses</div>
+          <div style="font-size:13px;color:rgba(255,255,255,0.95);opacity:.95">Dobby vs Sentient — Dobby plays first</div>
+        </div>
+
+        <div class="controls">
+          <button class="btn secondary" id="undoBtn" disabled title="Undo won't work vs sentient">Undo</button>
+          <button class="btn" id="resetBtn">Restart</button>
+        </div>
+      </div>
+
+      <div class="timer" aria-hidden="false" title="Move timer">
+        <i id="timerBar"></i>
+      </div>
+
+      <div class="board-wrap">
+        <div class="board" id="board" role="grid" aria-label="Tic Tac Toe board">
+        </div>
+      </div>
+
+      <div class="result" id="result">
+        <div class="text" id="resultText">Your move — 8s</div>
+        <div class="actions">
+          <button class="btn secondary" id="hintBtn" title="Get a hint">Hint</button>
+          <button class="btn" id="newGameBtn">New Game</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+
+(() => {
+  // Config
+  const HUMAN_MARKER = 'HUMAN';
+  const AI_MARKER = 'AI';
+  const humanImg = 'dobby AI.png';
+  const aiImg = 'sentient.jpg';
+  const MOVE_TIME = 8; 
+  const splash = document.getElementById('splash');
+  const app = document.getElementById('app');
+  const boardEl = document.getElementById('board');
+  const timerBar = document.getElementById('timerBar');
+  const resultText = document.getElementById('resultText');
+  const resetBtn = document.getElementById('resetBtn');
+  const newGameBtn = document.getElementById('newGameBtn');
+  const hintBtn = document.getElementById('hintBtn');
+  const undoBtn = document.getElementById('undoBtn');
+
+  // Game state
+  let board = Array(9).fill(null); 
+  let currentPlayer = HUMAN_MARKER;
+  let running = true;
+  let moveTimer = null;
+  let remaining = MOVE_TIME;
+  let history = [];
+
+
+  function buildBoard() {
+    boardEl.innerHTML = '';
+    for (let i=0;i<9;i++){
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.dataset.index = i;
+      cell.setAttribute('role','button');
+      cell.setAttribute('aria-label','Cell ' + (i+1));
+      const img = document.createElement('img');
+      img.className = 'marker';
+      img.alt = '';
+      cell.appendChild(img);
+      cell.addEventListener('click', onCellClick);
+      boardEl.appendChild(cell);
+    }
+  }
+  function renderBoard(anim=false) {
+    const cells = boardEl.querySelectorAll('.cell');
+    cells.forEach((cell, idx) => {
+      const marker = cell.querySelector('.marker');
+      const val = board[idx];
+      if (val === HUMAN_MARKER) {
+        marker.src = humanImg;
+        marker.alt = 'Human marker';
+        marker.classList.add('show');
+        cell.classList.add('disabled');
+      } else if (val === AI_MARKER) {
+        marker.src = aiImg;
+        marker.alt = 'Computer marker';
+        marker.classList.add('show');
+        cell.classList.add('disabled');
+      } else {
+        marker.src = '';
+        marker.alt = '';
+        marker.classList.remove('show');
+        cell.classList.remove('disabled');
+      }
+    });
+  }
+  const wins = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
+
+  function checkWinner(bd) {
+    for (let combo of wins) {
+      const [a,b,c] = combo;
+      if (bd[a] && bd[a] === bd[b] && bd[a] === bd[c]) return bd[a];
+    }
+    if (bd.every(cell => cell)) return 'TIE';
+    return null;
+  }
+
+  function minimax(bd, player) {
+    const winner = checkWinner(bd);
+    if (winner === AI_MARKER) return {score: 10};
+    if (winner === HUMAN_MARKER) return {score: -10};
+    if (winner === 'TIE') return {score: 0};
+
+    const moves = [];
+    for (let i=0;i<9;i++){
+      if (!bd[i]) {
+        const move = { index: i };
+        bd[i] = player;
+        const result = minimax(bd, player === AI_MARKER ? HUMAN_MARKER : AI_MARKER);
+        move.score = result.score;
+        bd[i] = null;
+        moves.push(move);
+      }
+    }
+    let bestMove = null;
+    if (player === AI_MARKER) {
+      let bestScore = -Infinity;
+      for (let m of moves) {
+        if (m.score > bestScore) { bestScore = m.score; bestMove = m; }
+      }
+    } else {
+      let bestScore = Infinity;
+      for (let m of moves) {
+        if (m.score < bestScore) { bestScore = m.score; bestMove = m; }
+      }
+    }
+    return bestMove;
+  }
+  function aiTurn() {
+    if (!running) return;
+    resultText.textContent = 'Computer thinking...';
+    setTimeout(()=> {
+      const openIndexes = board.map((v,i)=> v ? null : i).filter(x=>x!==null);
+      let chosen;
+      if (Math.random() < 0.20 && openIndexes.length > 2) {
+        let moves = [];
+        for (let idx of openIndexes) {
+          board[idx] = AI_MARKER;
+          const res = minimax(board, HUMAN_MARKER);
+          moves.push({idx, score: res.score});
+          board[idx] = null;
+        }
+        moves.sort((a,b)=> b.score - a.score);
+        const top = moves.slice(0, Math.min(2, moves.length));
+        chosen = top[Math.floor(Math.random()*top.length)].idx;
+      } else {
+        const move = minimax(board.slice(), AI_MARKER);
+        chosen = move ? move.index : openIndexes[Math.floor(Math.random()*openIndexes.length)];
+      }
+      placeMove(chosen, AI_MARKER);
+      finalizeTurn();
+    }, 420 + Math.random()*240);
+  }
+
+  // Place marker
+  function placeMove(index, player) {
+    if (!running || board[index]) return false;
+    history.push(board.slice());
+    board[index] = player;
+    renderBoard(true);
+    return true;
+  }
+
+  // Finalize turn: check for winner and swap turn if needed
+  function finalizeTurn() {
+    const winner = checkWinner(board);
+    if (winner) {
+      running = false;
+      boardEl.classList.add('animate-win');
+      stopTimer();
+      if (winner === 'TIE') {
+        resultText.textContent = "It's a tie!";
+      } else if (winner === HUMAN_MARKER) {
+        resultText.textContent = "You win! 🎉";
+      } else {
+        resultText.textContent = "Computer wins — Sentient prevails.";
+      }
+      highlightWin(winner);
+      return;
+    }
+    currentPlayer = currentPlayer === HUMAN_MARKER ? AI_MARKER : HUMAN_MARKER;
+    startTurn();
+  }
+  function highlightWin(winner) {
+    if (winner === 'TIE') return;
+    for (let combo of wins) {
+      const [a,b,c] = combo;
+      if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+        [a,b,c].forEach(i => {
+          const cell = boardEl.querySelector(`.cell[data-index="${i}"]`);
+          if (cell) {
+            cell.animate([
+              { transform: 'scale(1)', boxShadow: '0 6px 18px rgba(0,0,0,0.06)' },
+              { transform: 'scale(1.06)', boxShadow: '0 26px 40px rgba(0,0,0,0.12)' },
+              { transform: 'scale(1)', boxShadow: '0 6px 18px rgba(0,0,0,0.06)' },
+            ], {duration:900, easing:'ease-in-out', iterations:2});
+          }
+        });
+        break;
+      }
+    }
+  }
+
+  function onCellClick(e) {
+    if (!running) return;
+    const idx = parseInt(this.dataset.index,10);
+    if (board[idx]) return;
+    if (currentPlayer !== HUMAN_MARKER) return;
+    const ok = placeMove(idx, HUMAN_MARKER);
+    if (!ok) return;
+    finalizeTurn();
+  }
+
+  function startTurn() {
+    stopTimer();
+    remaining = MOVE_TIME;
+    updateTimerBar();
+    if (!running) return;
+    if (currentPlayer === HUMAN_MARKER) {
+      resultText.textContent = `Your move — ${remaining}s`;
+      animateTimerTick();
+    } else {
+      resultText.textContent = `Computer's move — ${remaining}s`;
+    }
+    moveTimer = setInterval(()=> {
+      remaining -= 1;
+      updateTimerBar();
+      if (remaining <= 0) {
+        stopTimer();
+        resultText.textContent = 'Time out! Auto-move.';
+        if (currentPlayer === HUMAN_MARKER) {
+          const open = board.map((v,i)=> v ? null : i).filter(x=>x!==null);
+          if (open.length===0) { finalizeTurn(); return; }
+          let chosen = open[Math.floor(Math.random()*open.length)];
+          
+          for (let idx of open) {
+            board[idx] = HUMAN_MARKER;
+            const aiWins = minimax(board.slice(), AI_MARKER);
+            board[idx] = null;
+            if (!aiWins || aiWins.score >= -5) { chosen = idx; break; }
+          }
+          placeMove(chosen, HUMAN_MARKER);
+          finalizeTurn();
+        } else {
+          aiTurn();
+        }
+      } else {
+        // update text to show countdown
+        if (currentPlayer === HUMAN_MARKER) resultText.textContent = `Your move — ${remaining}s`;
+        else resultText.textContent = `Computer's move — ${remaining}s`;
+        animateTimerTick();
+      }
+    }, 1000);
+    if (currentPlayer === AI_MARKER) {
+      setTimeout(()=> aiTurn(), 700);
+    }
+  }
+
+  function stopTimer(){
+    if (moveTimer) { clearInterval(moveTimer); moveTimer = null; }
+    remaining = 0;
+    updateTimerBar();
+  }
+
+  function updateTimerBar(){
+    const percent = Math.max(0, (remaining/MOVE_TIME) * 100);
+    timerBar.style.width = percent + '%';
+  }
+
+  // Small animated flicker for the timer bar
+  function animateTimerTick(){
+    timerBar.style.transform = 'scaleX(1.0)';
+    timerBar.animate([{transform:'scaleX(1)'},{transform:'scaleX(1.02)'},{transform:'scaleX(1)'}], {duration:500, easing:'ease-out'});
+  }
+
+  // New game / reset
+  function newGame() {
+    board = Array(9).fill(null);
+    history = [];
+    running = true;
+    currentPlayer = HUMAN_MARKER;
+    boardEl.classList.remove('animate-win');
+    renderBoard();
+    startTurn();
+    undoBtn.disabled = true;
+  }
+
+  resetBtn.addEventListener('click', ()=> {
+    // flashy restart
+    boardEl.animate([{opacity:1},{opacity:.2},{opacity:1}],{duration:550}).onfinish = newGame;
+  });
+  newGameBtn.addEventListener('click', ()=> {
+    newGame();
+  });
+  hintBtn.addEventListener('click', ()=> {
+    if (!running) return;
+    const open = board.map((v,i)=> v ? null : i).filter(x=>x!==null);
+    if (open.length===0) return;
+    let suggestionIdx;
+    if (currentPlayer === AI_MARKER) {
+      suggestionIdx = minimax(board.slice(), AI_MARKER).index;
+    } else {
+      
+      suggestionIdx = minimax(board.slice(), HUMAN_MARKER).index;
+    }
+    const cell = boardEl.querySelector(`.cell[data-index="${suggestionIdx}"]`);
+    if (cell) {
+      cell.animate([{boxShadow:'0 6px 18px rgba(0,0,0,0.06)'},{boxShadow:'0 34px 60px rgba(255,90,140,0.45)'},{boxShadow:'0 6px 18px rgba(0,0,0,0.06)'}],{duration:900, easing:'ease-out'});
+    }
+  });
+
+  undoBtn.addEventListener('click', ()=> {
+
+    if (history.length < 1) return;
+    board = history.pop();
+    running = true;
+    currentPlayer = HUMAN_MARKER;
+    renderBoard();
+    startTurn();
+    undoBtn.disabled = history.length === 0;
+  });
+
+  // Place initial cells and start
+  buildBoard();
+
+  // Splash logic
+  function hideSplash() {
+    splash.classList.add('hidden');
+    setTimeout(()=> {
+      splash.style.display = 'none';
+      app.setAttribute('aria-hidden','false');
+      newGame();
+    }, 520);
+  }
+  
+  setTimeout(hideSplash, 2200);
+  splash.addEventListener('click', hideSplash);
+
+  
+  document.addEventListener('keydown', (e) => {
+    if (!running) return;
+    if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+    if (e.key >= '1' && e.key <= '9') {
+      const idx = parseInt(e.key,10) - 1;
+      if (currentPlayer === HUMAN_MARKER && !board[idx]) {
+        placeMove(idx, HUMAN_MARKER);
+        finalizeTurn();
+      }
+    }
+    if (e.key === 'r' || e.key === 'R') newGame();
+  });
+
+  
+  const live = document.createElement('div');
+  live.setAttribute('aria-live','polite');
+  live.style.position='absolute';
+  live.style.left='-9999px';
+  document.body.appendChild(live);
+  
+  const observer = new MutationObserver(()=> live.textContent = resultText.textContent);
+  observer.observe(resultText, {childList:true, characterData:true, subtree:true});
+
+  renderBoard();
+})();
+</script>
+
+</body>
+</html>
